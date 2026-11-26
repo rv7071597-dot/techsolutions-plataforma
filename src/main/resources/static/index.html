@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TechSolutions · Plataforma de Gestión</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --ink: #172033; --muted: #5d6880; --line: #dde3ee;
+    --brand: #1f5fbf; --brand-ink: #ffffff; --ok: #157347; --warn: #b45309; --bad: #b42318; --chip: #eaf1fd;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: #0f2a52; color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  header h1 { margin: 0; font-size: 18px; }
+  header small { opacity: .8; }
+  .sesion { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sesion select, .sesion input { padding: 6px 8px; border-radius: 6px; border: 0; }
+  .badge { background: #ffffff22; padding: 3px 8px; border-radius: 99px; font-size: 13px; }
+  .campana { position: relative; cursor: pointer; background: #ffffff22; border-radius: 99px; padding: 3px 10px; }
+  .campana b { background: #e5484d; border-radius: 99px; padding: 0 6px; margin-left: 4px; font-size: 12px; }
+  nav { display: flex; gap: 4px; padding: 8px 16px 0; overflow-x: auto; background: #fff; border-bottom: 1px solid var(--line); }
+  nav button { border: 0; background: none; padding: 10px 14px; font: inherit; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+  nav button.activo { color: var(--brand); border-color: var(--brand); font-weight: 600; }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  section { display: none; }
+  section.activo { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 4px; font-size: 17px; }
+  .card p.ayuda { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+  .fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  input, select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; color: var(--ink); background: #fff; min-width: 0; }
+  button.btn { background: var(--brand); color: var(--brand-ink); border: 0; padding: 9px 14px; border-radius: 6px; font: inherit; cursor: pointer; }
+  button.btn.sec { background: #e8edf6; color: var(--ink); }
+  button.btn.peligro { background: var(--bad); }
+  button.btn.chico { padding: 5px 9px; font-size: 13px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .tabla { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .producto { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+  .producto .cat { font-size: 12px; color: var(--brand); background: var(--chip); align-self: flex-start; padding: 1px 8px; border-radius: 99px; }
+  .producto .precio { font-size: 18px; font-weight: 700; }
+  .producto .tachado { text-decoration: line-through; color: var(--muted); font-size: 13px; margin-left: 6px; font-weight: 400; }
+  .estado { padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .PENDIENTE { background: #fff4e0; color: var(--warn); }
+  .PROCESADO { background: #e6efff; color: var(--brand); }
+  .PAGADO { background: #e3f4ea; color: var(--ok); }
+  .CANCELADO { background: #fde8e8; color: var(--bad); }
+  .bajo { color: var(--bad); font-weight: 600; }
+  .msg { padding: 10px 12px; border-radius: 8px; margin: 10px 0 0; font-size: 14px; display: none; }
+  .msg.ok { display: block; background: #e3f4ea; color: var(--ok); }
+  .msg.err { display: block; background: #fde8e8; color: var(--bad); }
+  .paginacion { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 12px; }
+  .lineas .linea { display: flex; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 10px 0; }
+  .kpi { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .kpi span { color: var(--muted); font-size: 12px; }
+  .kpi b { display: block; font-size: 20px; }
+  .switch { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .switch:last-child { border-bottom: 0; }
+  .tag { font-size: 12px; color: var(--muted); }
+  ul.limpia { list-style: none; padding: 0; margin: 0; }
+  ul.limpia li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  @media (max-width: 640px) {
+    header h1 { font-size: 16px; }
+    .fila > * { flex: 1 1 100%; }
+    .fila button.btn { width: 100%; }
+    th, td { padding: 6px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>TechSolutions · Plataforma de Gestión</h1>
+    <small>Ventas, inventario, pagos y reportes para pymes</small>
+  </div>
+  <div class="sesion">
+    <label style="color:#fff">Usuario
+      <select id="selUsuario" aria-label="Usuario de demostración"></select>
+    </label>
+    <label style="color:#fff">Clave
+      <input id="clave" type="password" style="width:120px" aria-label="Clave">
+    </label>
+    <button class="btn sec chico" id="btnIngresar">Ingresar</button>
+    <span class="badge" id="rolActual">Sin sesión</span>
+    <span class="campana" id="campana" title="Notificaciones de stock bajo">🔔<b id="numNotif">0</b></span>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="catalogo" class="activo">Catálogo</button>
+  <button data-tab="pedidos">Pedidos</button>
+  <button data-tab="pagos">Pagos</button>
+  <button data-tab="inventario">Inventario</button>
+  <button data-tab="reportes">Reportes</button>
+  <button data-tab="config">Configuración</button>
+</nav>
+
+<main>
+  <!-- CATÁLOGO (Iterator) -->
+  <section id="catalogo" class="activo">
+    <div class="card">
+      <h2>Catálogo de productos</h2>
+      <p class="ayuda">Búsqueda con filtros y paginación. Precio según la estrategia vigente: <b id="estrategiaCat">—</b></p>
+      <div class="fila">
+        <label style="flex:2">Buscar<input id="fTexto" placeholder="Nombre o código"></label>
+        <label>Categoría<select id="fCategoria"><option value="">Todas</option></select></label>
+        <label>Precio máximo (S/)<input id="fPrecio" type="number" min="0" step="1" placeholder="Sin límite"></label>
+        <label>Por página<select id="fTamanio"><option>6</option><option>9</option><option>12</option></select></label>
+        <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="fStock"> Solo con stock</label>
+        <button class="btn" id="btnBuscar">Buscar</button>
+      </div>
+    </div>
+    <div class="grid" id="gridProductos"></div>
+    <div class="paginacion">
+      <button class="btn sec chico" id="pagAnt">← Anterior</button>
+      <span id="pagInfo">—</span>
+      <button class="btn sec chico" id="pagSig">Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- PEDIDOS (Command + Memento + State) -->
+  <section id="pedidos">
+    <div class="card">
+      <h2>Nuevo pedido</h2>
+      <p class="ayuda">Cada acción sobre un pedido se ejecuta como un comando y queda en el historial.</p>
+      <div class="fila"><label style="flex:1">Cliente<input id="pCliente" placeholder="Nombre o razón social"></label></div>
+      <div class="lineas" id="pLineas" style="margin-top:10px"></div>
+      <div class="fila">
+        <button class="btn sec chico" id="btnAgregarLinea">+ Agregar producto</button>
+        <button class="btn" id="btnCrearPedido">Crear pedido</button>
+      </div>
+      <div class="msg" id="msgPedido"></div>
+    </div>
+    <div class="card">
+      <h2>Pedidos</h2>
+      <div class="fila" style="margin-bottom:10px">
+        <button class="btn sec chico" id="btnDeshacer">↶ Deshacer última acción</button>
+        <button class="btn sec chico" id="btnEjecutarCola">▶ Ejecutar cola (<span id="enCola">0</span>)</button>
+      </div>
+      <div class="tabla"><table>
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th class="num">Desc.</th><th class="num">Total S/</th><th>Acciones</th></tr></thead>
+        <tbody id="tbPedidos"></tbody>
+      </table></div>
+      <div class="msg" id="msgAcciones"></div>
+    </div>
+    <div class="card" id="cardAccion" style="display:none">
+      <h2 id="accionTitulo">Acción</h2>
+      <p class="ayuda" id="accionAyuda"></p>
+      <div class="fila">
+        <label id="lblAccionTipo">Acción
+          <select id="accionTipo"><option value="PROCESAR">Procesar</option><option value="DESCUENTO">Aplicar descuento</option><option value="CANCELAR">Cancelar</option></select>
+        </label>
+        <label id="lblAccionPct">Porcentaje (0 a 50)<input id="accionPct" type="number" min="0" max="50" step="1" value="10"></label>
+        <button class="btn" id="btnAccionOk">Confirmar</button>
+        <button class="btn sec" id="btnAccionNo">Cerrar</button>
+      </div>
+    </div>
+    <div class="card" id="cardVersiones" style="display:none">
+      <h2>Versiones del pedido <span id="verPedido"></span></h2>
+      <p class="ayuda">Cada versión es un memento. Restaurar vuelve el pedido a ese estado (no aplica a pedidos pagados).</p>
+      <div class="tabla"><table>
+        <thead><tr><th>#</th><th>Descripción</th><th>Estado</th><th class="num">Total S/</th><th></th></tr></thead>
+        <tbody id="tbVersiones"></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h2>Historial de comandos</h2>
+      <ul class="limpia" id="listaHistorial"></ul>
+    </div>
+  </section>
+
+  <!-- PAGOS (Adapter) -->
+  <section id="pagos">
+    <div class="card">
+      <h2>Cobrar pedido</h2>
+      <p class="ayuda">Solo los pedidos procesados pueden pagarse. Todas las pasarelas se usan con la misma interfaz.</p>
+      <div class="fila">
+        <label style="flex:1">Pedido<select id="payPedido"></select></label>
+        <label>Pasarela<select id="payPasarela"></select></label>
+        <label style="flex:1">Cuenta<input id="payCuenta" placeholder="Celular (Yape/Plin) o correo (PayPal)"></label>
+        <button class="btn" id="btnPagar">Pagar</button>
+      </div>
+      <div class="msg" id="msgPago"></div>
+    </div>
+  </section>
+
+  <!-- INVENTARIO (Observer) -->
+  <section id="inventario">
+    <div class="card">
+      <h2>Inventario</h2>
+      <p class="ayuda">Si el stock cae por debajo del mínimo, se notifica a Gerente y Compras. El mínimo se configura por producto.</p>
+      <div class="tabla"><table>
+        <thead><tr><th>Código</th><th>Producto</th><th class="num">Stock</th><th class="num">Mínimo</th><th>Configurar mínimo</th><th>Reponer</th></tr></thead>
+        <tbody id="tbInventario"></tbody>
+      </table></div>
+      <div class="msg" id="msgInventario"></div>
+    </div>
+    <div class="card">
+      <h2>Mis notificaciones</h2>
+      <p class="ayuda">Se muestran las del rol con el que ingresaste.</p>
+      <ul class="limpia" id="listaNotif"></ul>
+    </div>
+  </section>
+
+  <!-- REPORTES (Proxy) -->
+  <section id="reportes">
+    <div class="card">
+      <h2>Reporte financiero</h2>
+      <p class="ayuda">El acceso pasa por un proxy: Gerente y Contador ven el reporte completo; Compras y Vendedor, solo el resumen.</p>
+      <div class="fila">
+        <label>Periodo<input id="repPeriodo" type="month"></label>
+        <button class="btn" id="btnReporte">Generar reporte</button>
+      </div>
+      <div class="msg" id="msgReporte"></div>
+      <div id="repResultado"></div>
+    </div>
+  </section>
+
+  <!-- CONFIGURACIÓN (Adapter RF2 + Strategy RF10) -->
+  <section id="config">
+    <div class="card">
+      <h2>Pasarelas de pago</h2>
+      <p class="ayuda">Solo el administrador puede habilitar o deshabilitar pasarelas.</p>
+      <div id="listaPasarelas"></div>
+      <div class="msg" id="msgPasarelas"></div>
+    </div>
+    <div class="card">
+      <h2>Estrategia de precios</h2>
+      <p class="ayuda">El cambio se aplica a los pedidos nuevos; los existentes conservan su precio.</p>
+      <div class="fila">
+        <label style="flex:1">Estrategia<select id="selEstrategia"></select></label>
+        <label>% de descuento<input id="pctDescuento" type="number" min="1" max="90" step="1"></label>
+        <button class="btn" id="btnEstrategia">Guardar</button>
+      </div>
+      <div class="msg" id="msgEstrategia"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const CLAVES = { gerente: 'gerente123', contador: 'contador123', compras: 'compras123', vendedor: 'vendedor123', admin: 'admin123' };
+const estado = { usuario: null, clave: null, rol: null, pagina: 1, totalPaginas: 1, productos: [] };
+const $ = (id) => document.getElementById(id);
+const soles = (n) => n == null ? '—' : Number(n).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+async function api(metodo, url, cuerpo) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (estado.usuario) { headers['X-Usuario'] = estado.usuario; headers['X-Clave'] = estado.clave; }
+  const r = await fetch(url, { method: metodo, headers, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+  const texto = await r.text();
+  const datos = texto ? JSON.parse(texto) : null;
+  if (!r.ok) throw new Error(datos && datos.error ? datos.error : 'Error ' + r.status);
+  return datos;
+}
+function mensaje(id, texto, ok = true) { const m = $(id); m.textContent = texto; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+function limpiar(id) { $(id).className = 'msg'; }
+
+// ---------- Sesión
+async function cargarUsuarios() {
+  const usuarios = await api('GET', '/api/auth/usuarios-demo');
+  $('selUsuario').innerHTML = usuarios.map(u => `<option value="${u.usuario}">${u.nombre} (${u.rol})</option>`).join('');
+  $('selUsuario').value = 'vendedor';
+  $('clave').value = CLAVES.vendedor;
+  await ingresar();
+}
+$('selUsuario').addEventListener('change', () => { $('clave').value = CLAVES[$('selUsuario').value] || ''; ingresar(); });
+$('btnIngresar').addEventListener('click', ingresar);
+async function ingresar() {
+  try {
+    estado.usuario = $('selUsuario').value; estado.clave = $('clave').value;
+    const u = await api('POST', '/api/auth/login', { usuario: estado.usuario, clave: estado.clave });
+    estado.rol = u.rol;
+    $('rolActual').textContent = `${u.nombre} · ${u.etiqueta}`;
+    refrescarTodo();
+  } catch (e) {
+    estado.usuario = null; estado.clave = null; estado.rol = null;
+    $('rolActual').textContent = 'Clave incorrecta';
+  }
+}
+
+// ---------- Pestañas
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('activo', x === b));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('activo', s.id === b.dataset.tab));
+  refrescarTodo();
+}));
+$('campana').addEventListener('click', () => document.querySelector('[data-tab=inventario]').click());
+
+function refrescarTodo() {
+  cargarCatalogo(); cargarPedidos(); cargarInventario(); cargarNotificaciones(); cargarPasarelas(); cargarPrecios();
+}
+
+// ---------- Catálogo (Iterator)
+async function cargarCategorias() {
+  const cats = await api('GET', '/api/catalogo/categorias');
+  $('fCategoria').innerHTML = '<option value="">Todas</option>' + cats.map(c => `<option>${c}</option>`).join('');
+}
+async function cargarCatalogo() {
+  const q = new URLSearchParams({ pagina: estado.pagina, tamanio: $('fTamanio').value, soloConStock: $('fStock').checked });
+  if ($('fTexto').value) q.set('texto', $('fTexto').value);
+  if ($('fCategoria').value) q.set('categoria', $('fCategoria').value);
+  if ($('fPrecio').value) q.set('precioMaximo', $('fPrecio').value);
+  const p = await api('GET', '/api/catalogo?' + q);
+  estado.totalPaginas = p.totalPaginas;
+  $('estrategiaCat').textContent = p.estrategia;
+  $('gridProductos').innerHTML = p.items.length ? p.items.map(pr => `
+    <div class="producto">
+      <span class="cat">${pr.categoria}</span>
+      <b>${pr.nombre}</b>
+      <span class="tag">${pr.codigo}</span>
+      <span class="precio">S/ ${soles(pr.precioActual)}${Number(pr.precioActual) !== Number(pr.precioBase) ? `<span class="tachado">S/ ${soles(pr.precioBase)}</span>` : ''}</span>
+      <span class="${pr.bajoMinimo ? 'bajo' : 'tag'}">Stock: ${pr.stock}${pr.bajoMinimo ? ' · bajo mínimo' : ''}</span>
+    </div>`).join('') : '<p>No hay productos con esos filtros.</p>';
+  $('pagInfo').textContent = `Página ${p.pagina} de ${p.totalPaginas} · ${p.totalFiltrados} productos`;
+  $('pagAnt').disabled = p.pagina <= 1;
+  $('pagSig').disabled = p.pagina >= p.totalPaginas;
+}
+$('btnBuscar').addEventListener('click', () => { estado.pagina = 1; cargarCatalogo(); });
+$('fTexto').addEventListener('keydown', e => { if (e.key === 'Enter') { estado.pagina = 1; cargarCatalogo(); } });
+$('pagAnt').addEventListener('click', () => { estado.pagina--; cargarCatalogo(); });
+$('pagSig').addEventListener('click', () => { estado.pagina++; cargarCatalogo(); });
+
+// ---------- Pedidos (Command, Memento, State)
+function opcionesProductos() {
+  return estado.productos.map(p => `<option value="${p.codigo}">${p.codigo} · ${p.nombre} (stock ${p.stock})</option>`).join('');
+}
+function agregarLinea() {
+  const div = document.createElement('div');
+  div.className = 'linea';
+  div.innerHTML = `<select class="lProd" style="flex:3">${opcionesProductos()}</select>
+    <input class="lCant" type="number" min="1" value="1" style="width:90px" aria-label="Cantidad">
+    <button class="btn sec chico" aria-label="Quitar">✕</button>`;
+  div.querySelector('button').addEventListener('click', () => div.remove());
+  $('pLineas').appendChild(div);
+}
+$('btnAgregarLinea').addEventListener('click', agregarLinea);
+$('btnCrearPedido').addEventListener('click', async () => {
+  const items = [...document.querySelectorAll('#pLineas .linea')].map(l => ({ codigo: l.querySelector('.lProd').value, cantidad: Number(l.querySelector('.lCant').value) }));
+  try {
+    const p = await api('POST', '/api/pedidos', { cliente: $('pCliente').value, items });
+    mensaje('msgPedido', `Pedido ${p.id} creado por S/ ${soles(p.total)} (${p.estrategiaPrecio}).`);
+    $('pCliente').value = ''; $('pLineas').innerHTML = ''; agregarLinea();
+    refrescarTodo();
+  } catch (e) { mensaje('msgPedido', e.message, false); }
+});
+
+async function cargarPedidos() {
+  const pedidos = await api('GET', '/api/pedidos');
+  $('tbPedidos').innerHTML = pedidos.map(p => {
+    const e = p.estado;
+    return `<tr>
+      <td><b>${p.id}</b><br><span class="tag">${p.lineas.map(l => l.cantidad + '× ' + l.codigoProducto).join(', ')}</span></td>
+      <td>${p.cliente}</td>
+      <td><span class="estado ${e}">${e}</span>${p.pasarelaPago ? `<br><span class="tag">${p.pasarelaPago} · ${p.codigoOperacion}</span>` : ''}</td>
+      <td class="num">${Number(p.descuentoPorcentaje)} %</td>
+      <td class="num">${soles(p.total)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn chico" onclick="accion('${p.id}','procesar')" ${e !== 'PENDIENTE' ? 'disabled' : ''}>Procesar</button>
+        <button class="btn sec chico" onclick="descuento('${p.id}')" ${e !== 'PENDIENTE' ? 'disabled' : ''}>Descuento</button>
+        <button class="btn peligro chico" onclick="accion('${p.id}','cancelar')" ${e === 'PAGADO' || e === 'CANCELADO' ? 'disabled' : ''}>Cancelar</button>
+        <button class="btn sec chico" onclick="encolar('${p.id}')" ${e !== 'PENDIENTE' ? 'disabled' : ''}>Encolar</button>
+        <button class="btn sec chico" onclick="versiones('${p.id}')">Versiones</button>
+      </td></tr>`;
+  }).join('');
+  $('payPedido').innerHTML = pedidos.filter(p => p.estado === 'PROCESADO')
+    .map(p => `<option value="${p.id}">${p.id} · ${p.cliente} · S/ ${soles(p.total)}</option>`).join('') || '<option value="">No hay pedidos procesados</option>';
+  const h = await api('GET', '/api/comandos/historial');
+  $('enCola').textContent = h.enCola;
+  $('listaHistorial').innerHTML = h.registros.slice(0, 15).map(r =>
+    `<li><b>${r.tipo}</b> · ${r.descripcion} <span class="tag">— ${r.usuario}, ${r.fecha.substring(11, 19)}${r.resultado !== 'OK' ? ' · ' + r.resultado : ''}</span></li>`).join('') || '<li>Sin acciones todavía.</li>';
+}
+async function accion(id, tipo) {
+  if (tipo === 'cancelar' && !confirm(`¿Cancelar el pedido ${id}? Si ya estaba procesado, se repondrá el stock. Podrás deshacerlo.`)) return;
+  try { await api('POST', `/api/pedidos/${id}/${tipo}`); mensaje('msgAcciones', `Acción "${tipo}" aplicada a ${id}.`); refrescarTodo(); }
+  catch (e) { mensaje('msgAcciones', e.message, false); }
+}
+// Mejora de usabilidad: panel en la página en lugar de ventanas prompt()
+let accionActual = null;
+function abrirAccion(id, modo) {
+  accionActual = { id, modo };
+  $('cardAccion').style.display = 'block';
+  $('accionTitulo').textContent = modo === 'descuento' ? `Aplicar descuento al pedido ${id}` : `Encolar acción para el pedido ${id}`;
+  $('accionAyuda').textContent = modo === 'descuento' ? 'El descuento se aplica de inmediato y se puede deshacer.' : 'La acción queda en espera hasta pulsar «Ejecutar cola».';
+  $('lblAccionTipo').style.display = modo === 'descuento' ? 'none' : 'flex';
+  $('accionTipo').value = 'PROCESAR';
+  actualizarPct();
+  $('cardAccion').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function actualizarPct() {
+  $('lblAccionPct').style.display = (accionActual && (accionActual.modo === 'descuento' || $('accionTipo').value === 'DESCUENTO')) ? 'flex' : 'none';
+}
+$('accionTipo').addEventListener('change', actualizarPct);
+$('btnAccionNo').addEventListener('click', () => { $('cardAccion').style.display = 'none'; });
+$('btnAccionOk').addEventListener('click', async () => {
+  const { id, modo } = accionActual; const pct = Number($('accionPct').value);
+  try {
+    if (modo === 'descuento') {
+      await api('POST', `/api/pedidos/${id}/descuento`, { porcentaje: pct });
+      mensaje('msgAcciones', `Descuento de ${pct} % aplicado a ${id}.`);
+    } else {
+      const tipo = $('accionTipo').value;
+      const r = await api('POST', '/api/comandos/encolar', { pedidoId: id, accion: tipo, porcentaje: tipo === 'DESCUENTO' ? pct : null });
+      mensaje('msgAcciones', `Comando encolado. En cola: ${r.enCola}.`);
+    }
+    $('cardAccion').style.display = 'none';
+    refrescarTodo();
+  } catch (e) { mensaje('msgAcciones', e.message, false); }
+});
+function descuento(id) { abrirAccion(id, 'descuento'); }
+function encolar(id) { abrirAccion(id, 'encolar'); }
+$('btnEjecutarCola').addEventListener('click', async () => {
+  try { const r = await api('POST', '/api/comandos/ejecutar-cola'); mensaje('msgAcciones', r.length ? r.join(' | ') : 'La cola estaba vacía.'); refrescarTodo(); }
+  catch (e) { mensaje('msgAcciones', e.message, false); }
+});
+$('btnDeshacer').addEventListener('click', async () => {
+  try { const r = await api('POST', '/api/comandos/deshacer'); mensaje('msgAcciones', 'Deshecho: ' + r.deshecho); refrescarTodo(); }
+  catch (e) { mensaje('msgAcciones', e.message, false); }
+});
+async function versiones(id) {
+  const v = await api('GET', `/api/pedidos/${id}/versiones`);
+  $('cardVersiones').style.display = 'block';
+  $('verPedido').textContent = id;
+  $('tbVersiones').innerHTML = v.map(x => `<tr><td>${x.version}</td><td>${x.descripcion}</td>
+    <td><span class="estado ${x.estado}">${x.estado}</span></td><td class="num">${soles(x.total)}</td>
+    <td><button class="btn sec chico" onclick="restaurar('${id}', ${x.version})">Restaurar</button></td></tr>`).join('');
+  $('cardVersiones').scrollIntoView({ behavior: 'smooth' });
+}
+async function restaurar(id, version) {
+  try { await api('POST', `/api/pedidos/${id}/restaurar`, { version }); mensaje('msgAcciones', `Pedido ${id} restaurado a la versión ${version}.`); refrescarTodo(); versiones(id); }
+  catch (e) { mensaje('msgAcciones', e.message, false); }
+}
+
+// ---------- Pagos (Adapter)
+$('payPasarela').addEventListener('change', () => {
+  $('payCuenta').placeholder = $('payPasarela').value === 'PAYPAL' ? 'correo@ejemplo.com' : 'Celular de 9 dígitos (ej. 987654321)';
+});
+$('btnPagar').addEventListener('click', async () => {
+  try {
+    const r = await api('POST', '/api/pagos', { pedidoId: $('payPedido').value, pasarela: $('payPasarela').value, cuenta: $('payCuenta').value });
+    mensaje('msgPago', r.exitoso ? `${r.mensaje}. Operación ${r.codigoOperacion} · ${r.moneda} ${soles(r.montoCobrado)}` : r.mensaje, r.exitoso);
+    refrescarTodo();
+  } catch (e) { mensaje('msgPago', e.message, false); }
+});
+
+// ---------- Inventario (Observer)
+async function cargarInventario() {
+  const prods = await api('GET', '/api/inventario');
+  estado.productos = prods;
+  if (!$('pLineas').children.length) agregarLinea();
+  $('tbInventario').innerHTML = prods.map(p => `<tr>
+    <td>${p.codigo}</td><td>${p.nombre}</td>
+    <td class="num ${p.bajoMinimo ? 'bajo' : ''}">${p.stock}</td><td class="num">${p.stockMinimo}</td>
+    <td><input type="number" min="0" value="${p.stockMinimo}" id="min-${p.codigo}" style="width:70px" aria-label="Mínimo">
+        <button class="btn sec chico" onclick="guardarMinimo('${p.codigo}')">Guardar</button></td>
+    <td><input type="number" min="1" value="10" id="rep-${p.codigo}" style="width:70px" aria-label="Cantidad">
+        <button class="btn sec chico" onclick="reponer('${p.codigo}')">Reponer</button></td></tr>`).join('');
+}
+async function guardarMinimo(codigo) {
+  try { await api('PUT', `/api/inventario/${codigo}/stock-minimo`, { stockMinimo: Number($('min-' + codigo).value) }); mensaje('msgInventario', `Mínimo de ${codigo} actualizado.`); refrescarTodo(); }
+  catch (e) { mensaje('msgInventario', e.message, false); }
+}
+async function reponer(codigo) {
+  try { await api('POST', `/api/inventario/${codigo}/reponer`, { cantidad: Number($('rep-' + codigo).value) }); mensaje('msgInventario', `Stock de ${codigo} repuesto.`); refrescarTodo(); }
+  catch (e) { mensaje('msgInventario', e.message, false); }
+}
+async function cargarNotificaciones() {
+  if (!estado.usuario) return;
+  try {
+    const n = await api('GET', '/api/notificaciones');
+    $('numNotif').textContent = n.length;
+    $('listaNotif').innerHTML = n.map(x => `<li>⚠️ ${x.mensaje} <span class="tag">${x.fecha.replace('T', ' ').substring(0, 16)}</span></li>`).join('')
+      || `<li>No hay notificaciones para el rol ${estado.rol}. Solo Gerente y Compras reciben alertas de stock.</li>`;
+  } catch (e) { $('numNotif').textContent = '0'; }
+}
+
+// ---------- Reportes (Proxy)
+$('repPeriodo').value = new Date().toISOString().substring(0, 7);
+$('btnReporte').addEventListener('click', async () => {
+  limpiar('msgReporte');
+  $('repResultado').innerHTML = '';
+  try {
+    const r = await api('GET', '/api/reportes?periodo=' + $('repPeriodo').value);
+    mensaje('msgReporte', `Reporte ${r.nivel === 'COMPLETO' ? 'completo' : 'resumido'} de ${r.periodo}${r.desdeCache ? ' (servido desde caché del proxy)' : ' (generado por el servicio real)'}.`);
+    let html = `<div class="kpis">
+      <div class="kpi"><span>Ventas cobradas</span><b>S/ ${soles(r.ventasTotales)}</b></div>
+      <div class="kpi"><span>Pedidos pagados</span><b>${r.pedidosPagados}</b></div>`;
+    if (r.nivel === 'COMPLETO') {
+      html += `<div class="kpi"><span>Costo de ventas</span><b>S/ ${soles(r.costoVentas)}</b></div>
+        <div class="kpi"><span>Margen bruto</span><b>S/ ${soles(r.margenBruto)}</b></div></div>
+        <h3>Ventas por pasarela</h3><ul class="limpia">${Object.entries(r.ventasPorPasarela).map(([k, v]) => `<li>${k}: S/ ${soles(v)}</li>`).join('') || '<li>—</li>'}</ul>
+        <h3>Pedidos por estado</h3><ul class="limpia">${Object.entries(r.pedidosPorEstado).map(([k, v]) => `<li>${k}: ${v}</li>`).join('')}</ul>
+        <h3>Detalle</h3><div class="tabla"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Pasarela</th><th class="num">Total</th><th class="num">Costo</th><th class="num">Margen</th></tr></thead>
+        <tbody>${r.detalle.map(d => `<tr><td>${d.pedido}</td><td>${d.cliente}</td><td>${d.pasarela}</td><td class="num">${soles(d.total)}</td><td class="num">${soles(d.costo)}</td><td class="num">${soles(d.margen)}</td></tr>`).join('')}</tbody></table></div>`;
+    } else {
+      html += `</div><p class="tag">Tu rol solo tiene acceso al resumen. Costos, márgenes y detalle están reservados para Gerente y Contador.</p>`;
+    }
+    $('repResultado').innerHTML = html;
+  } catch (e) { mensaje('msgReporte', e.message, false); }
+});
+
+// ---------- Configuración (Adapter RF2, Strategy RF10)
+async function cargarPasarelas() {
+  const ps = await api('GET', '/api/pasarelas');
+  $('listaPasarelas').innerHTML = ps.map(p => `<div class="switch">
+    <input type="checkbox" id="pas-${p.codigo}" ${p.habilitada ? 'checked' : ''} onchange="cambiarPasarela('${p.codigo}', this.checked)">
+    <label for="pas-${p.codigo}" style="flex-direction:row;color:inherit;font-size:15px">${p.nombre}</label>
+    <span class="tag">${p.habilitada ? 'Habilitada' : 'Deshabilitada'}</span></div>`).join('');
+  $('payPasarela').innerHTML = ps.filter(p => p.habilitada).map(p => `<option value="${p.codigo}">${p.nombre}</option>`).join('');
+}
+async function cambiarPasarela(codigo, habilitada) {
+  try { await api('PUT', `/api/pasarelas/${codigo}`, { habilitada }); mensaje('msgPasarelas', `Pasarela ${codigo} ${habilitada ? 'habilitada' : 'deshabilitada'}.`); }
+  catch (e) { mensaje('msgPasarelas', e.message, false); }
+  cargarPasarelas();
+}
+async function cargarPrecios() {
+  const p = await api('GET', '/api/precios');
+  $('selEstrategia').innerHTML = p.estrategias.map(e => `<option value="${e.codigo}">${e.descripcion}</option>`).join('');
+  $('selEstrategia').value = p.actual;
+  $('pctDescuento').value = Number(p.porcentajeDescuento);
+}
+$('btnEstrategia').addEventListener('click', async () => {
+  try {
+    const p = await api('PUT', '/api/precios/estrategia', { codigo: $('selEstrategia').value, porcentaje: Number($('pctDescuento').value) });
+    mensaje('msgEstrategia', 'Estrategia vigente: ' + p.descripcionActual);
+    refrescarTodo();
+  } catch (e) { mensaje('msgEstrategia', e.message, false); }
+});
+
+cargarCategorias();
+cargarUsuarios();
+</script>
+</body>
+</html>
