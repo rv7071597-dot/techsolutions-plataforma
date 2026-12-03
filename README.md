@@ -17,8 +17,8 @@ Proyecto de la evaluación final del curso **Patrones de Diseño de Software** (
 ### Enlaces
 
 - **Repositorio:** https://github.com/rv7071597-dot/techsolutions-plataforma
-- **Diseño en Figma (wireframes):** https://www.figma.com/design/sL32Iv8s6iBCy7RwKYWVdC/TechSolutions---Wireframes-y-prototipo
-- **Prototipo interactivo:** https://www.figma.com/proto/sL32Iv8s6iBCy7RwKYWVdC/TechSolutions---Wireframes-y-prototipo?page-id=0%3A1&starting-point-node-id=1%3A8
+- **Diseño en Figma:** https://www.figma.com/design/sL32Iv8s6iBCy7RwKYWVdC/TechSolutions---Wireframes-y-prototipo
+- **Prototipo interactivo:** https://www.figma.com/proto/sL32Iv8s6iBCy7RwKYWVdC/TechSolutions---Wireframes-y-prototipo?page-id=0%3A1&starting-point-node-id=21%3A2
 - **Informe técnico:** [`docs/informe/Sustentacion_Tecnica_TechSolutions.pdf`](docs/informe/Sustentacion_Tecnica_TechSolutions.pdf)
 
 ---
@@ -99,7 +99,7 @@ Resultado esperado: `Tests run: 37, Failures: 0, Errors: 0, Skipped: 0`.
 ├── pom.xml
 ├── docs/
 │   ├── uml/            → TechSolutions.mdj (StarUML) e imágenes PNG de cada diagrama
-│   ├── figma/          → wireframes SVG para importar en Figma y guía del prototipo
+│   ├── figma/          → diseño de las 26 pantallas en SVG (escritorio y móvil), mapa de navegación y guía del prototipo
 │   └── informe/        → documento de sustentación técnica (Word y PDF)
 └── src/
     ├── main/java/com/techsolutions/plataforma/
@@ -169,7 +169,7 @@ Para que el historial refleje la evolución del proyecto, se recomienda subirlo 
 9. `feat(iterator): catálogo paginado con filtros`
 10. `feat(web): API REST e interfaz web responsive`
 11. `test: pruebas unitarias por patrón`
-12. `docs: diagramas UML, wireframes e informe`
+12. `docs: diagramas UML, diseño de Figma e informe`
 
 ## 8. Integrantes
 
