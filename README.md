@@ -99,7 +99,7 @@ Resultado esperado: `Tests run: 37, Failures: 0, Errors: 0, Skipped: 0`.
 ├── pom.xml
 ├── docs/
 │   ├── uml/            → TechSolutions.mdj (StarUML) e imágenes PNG de cada diagrama
-│   ├── figma/          → diseño de las 26 pantallas en SVG (escritorio y móvil), mapa de navegación y guía del prototipo
+│   ├── figma/          → diseño de las 31 pantallas en SVG (escritorio y móvil), mapa de navegación y guía del prototipo
 │   └── informe/        → documento de sustentación técnica (Word y PDF)
 └── src/
     ├── main/java/com/techsolutions/plataforma/
