@@ -52,6 +52,8 @@ mvn spring-boot:run
 
 Luego abrir **http://localhost:8080**. Al iniciar se cargan datos de ejemplo: 14 productos y 4 pedidos (2 pagados con Yape y PayPal, 1 procesado y 1 pendiente con descuento). El procesamiento del pedido de smartphones deja el producto **SMP-300** bajo su mínimo, por lo que Gerente y Compras ya tienen una alerta.
 
+La interfaz es un panel de control con menú lateral (Resumen, Catálogo, Pedidos, Pagos, Inventario, Reportes y Configuración), modo oscuro y notificaciones. Los pedidos se crean, editan (descuento), cobran y restauran desde **ventanas modales**; el menú muestra solo las opciones que permite el rol del usuario.
+
 ### Usuarios de demostración
 
 | Usuario | Clave | Rol | Qué puede hacer |
@@ -117,7 +119,7 @@ Resultado esperado: `Tests run: 37, Failures: 0, Errors: 0, Skipped: 0`.
     │   ├── repositorio/     Repositorios en memoria
     │   ├── seguridad/       Autenticación y roles
     │   └── web/             Controladores REST (sin lógica de negocio)
-    ├── main/resources/static/index.html   Interfaz web (responsive)
+    ├── main/resources/static/index.html   Interfaz web tipo dashboard con modales (responsive)
     └── test/java/…          Pruebas unitarias por patrón
 ```
 

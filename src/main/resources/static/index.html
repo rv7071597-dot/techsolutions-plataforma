@@ -4,107 +4,245 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TechSolutions · Plataforma de Gestión</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 84'%3E%3Crect width='84' height='84' rx='20' fill='%232563eb'/%3E%3Cpath d='M24 25h36v11H48v25H36V36H24z' fill='white'/%3E%3C/svg%3E">
 <style>
-  :root {
-    --bg: #f4f6fb; --card: #ffffff; --ink: #172033; --muted: #5d6880; --line: #dde3ee;
-    --brand: #1f5fbf; --brand-ink: #ffffff; --ok: #157347; --warn: #b45309; --bad: #b42318; --chip: #eaf1fd;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); }
-  header { background: #0f2a52; color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-  header h1 { margin: 0; font-size: 18px; }
-  header small { opacity: .8; }
-  .sesion { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .sesion select, .sesion input { padding: 6px 8px; border-radius: 6px; border: 0; }
-  .badge { background: #ffffff22; padding: 3px 8px; border-radius: 99px; font-size: 13px; }
-  .campana { position: relative; cursor: pointer; background: #ffffff22; border-radius: 99px; padding: 3px 10px; }
-  .campana b { background: #e5484d; border-radius: 99px; padding: 0 6px; margin-left: 4px; font-size: 12px; }
-  nav { display: flex; gap: 4px; padding: 8px 16px 0; overflow-x: auto; background: #fff; border-bottom: 1px solid var(--line); }
-  nav button { border: 0; background: none; padding: 10px 14px; font: inherit; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
-  nav button.activo { color: var(--brand); border-color: var(--brand); font-weight: 600; }
-  main { max-width: 1180px; margin: 0 auto; padding: 16px; }
-  section { display: none; }
-  section.activo { display: block; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-  .card h2 { margin: 0 0 4px; font-size: 17px; }
-  .card p.ayuda { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
-  .fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
-  input, select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; color: var(--ink); background: #fff; min-width: 0; }
-  button.btn { background: var(--brand); color: var(--brand-ink); border: 0; padding: 9px 14px; border-radius: 6px; font: inherit; cursor: pointer; }
-  button.btn.sec { background: #e8edf6; color: var(--ink); }
-  button.btn.peligro { background: var(--bad); }
-  button.btn.chico { padding: 5px 9px; font-size: 13px; }
-  button:disabled { opacity: .45; cursor: not-allowed; }
-  .tabla { width: 100%; overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: 13px; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-  .producto { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
-  .producto .cat { font-size: 12px; color: var(--brand); background: var(--chip); align-self: flex-start; padding: 1px 8px; border-radius: 99px; }
-  .producto .precio { font-size: 18px; font-weight: 700; }
-  .producto .tachado { text-decoration: line-through; color: var(--muted); font-size: 13px; margin-left: 6px; font-weight: 400; }
-  .estado { padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
-  .PENDIENTE { background: #fff4e0; color: var(--warn); }
-  .PROCESADO { background: #e6efff; color: var(--brand); }
-  .PAGADO { background: #e3f4ea; color: var(--ok); }
-  .CANCELADO { background: #fde8e8; color: var(--bad); }
-  .bajo { color: var(--bad); font-weight: 600; }
-  .msg { padding: 10px 12px; border-radius: 8px; margin: 10px 0 0; font-size: 14px; display: none; }
-  .msg.ok { display: block; background: #e3f4ea; color: var(--ok); }
-  .msg.err { display: block; background: #fde8e8; color: var(--bad); }
-  .paginacion { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 12px; }
-  .lineas .linea { display: flex; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 10px 0; }
-  .kpi { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-  .kpi span { color: var(--muted); font-size: 12px; }
-  .kpi b { display: block; font-size: 20px; }
-  .switch { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .switch:last-child { border-bottom: 0; }
-  .tag { font-size: 12px; color: var(--muted); }
-  ul.limpia { list-style: none; padding: 0; margin: 0; }
-  ul.limpia li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-  @media (max-width: 640px) {
-    header h1 { font-size: 16px; }
-    .fila > * { flex: 1 1 100%; }
-    .fila button.btn { width: 100%; }
-    th, td { padding: 6px; font-size: 13px; }
-  }
+:root{--bg:#f4f6fb;--card:#fff;--ink:#141b2d;--muted:#64708a;--line:#e4e9f2;--brand:#2563eb;--brand-ink:#fff;--ok:#12805c;--warn:#b45309;--bad:#c62828;--chip:#e8efff;--side:#0f172a;--sombra:0 1px 2px #0f172a0d,0 4px 16px #0f172a0a}
+[data-tema=oscuro]{--bg:#0b1120;--card:#131c31;--ink:#e6ebf5;--muted:#93a0bb;--line:#243049;--chip:#1c2a4a;--side:#070c18;--sombra:none}
+*{box-sizing:border-box}
+body{margin:0;font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.app{display:flex;min-height:100vh}
+aside{width:232px;background:var(--side);color:#cbd5e8;display:flex;flex-direction:column;padding:16px 12px;position:sticky;top:0;height:100vh;flex-shrink:0;transition:transform .2s}
+.marca{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;color:#fff;font-weight:700;font-size:16px}
+.marca i{background:linear-gradient(135deg,#3b82f6,#8b5cf6);width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-style:normal}
+.marca small{display:block;font-weight:400;font-size:11px;color:#8da0c4}
+#tabs{display:flex;flex-direction:column;gap:2px}
+#tabs button{border:0;background:none;color:inherit;font:inherit;text-align:left;padding:10px 12px;border-radius:9px;cursor:pointer;display:flex;gap:10px;align-items:center}
+#tabs button:hover{background:#ffffff12}
+#tabs button.activo{background:var(--brand);color:#fff;font-weight:600}
+.pie{margin-top:auto;font-size:12px;color:#8da0c4;padding:8px}
+body:not([data-rol=ADMIN]) [data-tab=config],body[data-rol=ADMIN] [data-tab=reportes]{display:none}
+.cuerpo{flex:1;min-width:0}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.top h1{margin:0;font-size:19px;flex:1;min-width:120px}
+.top select,.top input{padding:7px 9px;font-size:13px}
+#menu{display:none}
+.badge{background:var(--chip);color:var(--brand);padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:600}
+.campana,.ico{cursor:pointer;background:var(--chip);border:0;border-radius:99px;padding:5px 11px;font-size:14px;color:var(--ink)}
+.campana b{background:#e5484d;color:#fff;border-radius:99px;padding:0 6px;margin-left:4px;font-size:12px}
+main{max-width:1240px;margin:0 auto;padding:20px}
+section{display:none}section.activo{display:block;animation:ent .25s}
+@keyframes ent{from{opacity:0;transform:translateY(6px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:var(--sombra)}
+.card h2{margin:0 0 4px;font-size:16px}.card h3{font-size:14px;margin:16px 0 4px}
+.card p.ayuda{margin:0 0 12px;color:var(--muted);font-size:13px}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:500}
+input,select{padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--ink);background:var(--card);min-width:0}
+input:focus,select:focus{outline:2px solid #2563eb55;border-color:var(--brand)}
+button.btn{background:var(--brand);color:var(--brand-ink);border:0;padding:9px 15px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer;transition:filter .15s}
+button.btn:hover:not(:disabled){filter:brightness(1.1)}
+button.btn.sec{background:var(--chip);color:var(--brand)}button.btn.peligro{background:var(--bad)}
+button.btn.chico{padding:5px 10px;font-size:12.5px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.tabla{width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tbody tr:hover{background:var(--chip)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.producto{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);display:flex;flex-direction:column;gap:6px;box-shadow:var(--sombra);transition:transform .15s}
+.producto:hover{transform:translateY(-3px)}
+.producto .cat{font-size:11.5px;color:var(--brand);background:var(--chip);align-self:flex-start;padding:2px 9px;border-radius:99px;font-weight:600}
+.producto .precio{font-size:19px;font-weight:700}
+.producto .tachado{text-decoration:line-through;color:var(--muted);font-size:13px;margin-left:6px;font-weight:400}
+.estado{padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700}
+.PENDIENTE{background:#fff1d6;color:#a35a07}.PROCESADO{background:#dfe9ff;color:#1d4ed8}.PAGADO{background:#d8f3e6;color:#0e7a55}.CANCELADO{background:#fde2e2;color:#b42318}
+[data-tema=oscuro] .estado{filter:brightness(.95)}
+.bajo{color:var(--bad);font-weight:600}.tag{font-size:12px;color:var(--muted)}
+.msg{display:none!important}
+.paginacion{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:12px}
+.lineas .linea{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:10px 0}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);box-shadow:var(--sombra);border-left:4px solid var(--c,var(--brand))}
+.kpi span{color:var(--muted);font-size:12.5px}.kpi b{display:block;font-size:24px;margin-top:2px}.kpi small{color:var(--muted);font-size:12px}
+.switch{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.switch:last-child{border:0}
+ul.limpia{list-style:none;padding:0;margin:0}ul.limpia li{padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}ul.limpia li:last-child{border:0}
+.dash{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.dash .span2{grid-column:span 2}
+.donutbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.donut::after{content:attr(data-n);width:92px;height:92px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:24px;font-weight:700}
+.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.barra{margin:10px 0}.barra div{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px}
+.barra i{display:block;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.barra i u{display:block;height:100%;border-radius:9px;background:var(--ok)}
+.barra.alerta i u{background:var(--bad)}
+dialog.modal{border:0;border-radius:16px;padding:0;width:min(580px,94vw);max-height:88vh;background:var(--card);color:var(--ink);box-shadow:0 24px 60px #0f172a55}
+dialog.modal.ancho{width:min(820px,96vw)}
+dialog.modal::backdrop{background:#0f172a8c;backdrop-filter:blur(2px)}
+dialog.modal[open]{animation:mod .18s ease-out}
+@keyframes mod{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.mcab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 22px 12px;border-bottom:1px solid var(--line)}
+.mcab h3{margin:0;font-size:17px}.mcab p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.mcerrar{border:0;background:var(--chip);color:var(--ink);width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:15px;flex-shrink:0}
+.mcuerpo{padding:16px 22px;overflow:auto;max-height:60vh}
+.mpie{display:flex;justify-content:flex-end;gap:8px;padding:12px 22px 18px;border-top:1px solid var(--line)}
+.mtotal{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:14px}
+.mtotal b{font-size:17px}
+.merr{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.toast{padding:12px 16px;border-radius:11px;color:#fff;font-size:13.5px;max-width:340px;box-shadow:0 8px 24px #0004;animation:ent .2s}
+.toast.ok{background:#12805c}.toast.err{background:#c62828}
+@media(max-width:900px){.dash{grid-template-columns:1fr}.dash .span2{grid-column:auto}}
+@media(max-width:760px){aside{position:fixed;z-index:20;transform:translateX(-100%)}aside.abierto{transform:none;box-shadow:0 0 0 100vmax #0006}
+#menu{display:inline-block}main{padding:12px}.top{padding:10px 12px}.fila>*{flex:1 1 100%}.fila button.btn{width:100%}th,td{padding:7px 5px;font-size:13px}}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-3px}
+.marca i{background:var(--brand)}.campana,.ico{display:inline-flex;align-items:center;gap:4px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+.login{position:fixed;inset:0;z-index:100;display:flex;background:var(--bg)}body.con-sesion .login{display:none}body:not(.con-sesion) .app{visibility:hidden}
+.lizq{flex:1;background:var(--side);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:center;gap:14px}.lizq h2{font-size:30px;margin:0;line-height:1.2;max-width:440px}.lizq p{color:#9fb0cf;max-width:380px;margin:0}
+.lder{flex:1;display:grid;place-items:center;padding:24px}.lcard{width:100%;max-width:370px;display:flex;flex-direction:column;gap:14px}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 11px;font:inherit;font-size:12.5px;cursor:pointer}.chip:hover{border-color:var(--brand);color:var(--brand)}
+@media(max-width:760px){.lizq{display:none}}
+.logo{width:84px;height:84px;display:block}.logo.sm{width:36px;height:36px}
+.wm{font-weight:800;letter-spacing:-.02em;color:#0f1f45}.wm b{color:#2563eb;font-weight:800}
+.marca .wm{font-size:17px;color:#fff}.marca .wm b{color:#6ea0ff}.marca{align-items:center}.marca small{margin-top:-2px}
+.login{display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0b1d4a 0%,#1b47b8 55%,#2563eb 100%)}
+.lcard{max-width:400px;background:#fff;color:#141b2d;border-radius:22px;padding:32px;box-shadow:0 24px 60px #0008;align-items:center;gap:12px}
+.lcard label{align-self:stretch;color:#475069}.lcard input{background:#fff;color:#141b2d;border-color:#d5dbe8;padding:11px 12px}
+.lcard .wm.grande{font-size:31px;margin-top:4px}.lcard .sub{margin:0 0 8px;color:#5d6880;font-size:14px;text-align:center}
+.lcard .err{align-self:stretch;text-align:center;min-height:0}.lcard .err:empty{display:none}
+.prueba{align-self:stretch;text-align:center;margin-top:4px}.prueba summary{cursor:pointer;color:#5d6880;font-size:13px;padding:6px}
+.prueba .chips{justify-content:center;margin-top:8px}.lcard .chip{background:#f1f5fd;color:#1d3a7a;border-color:#dbe4f5}
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>TechSolutions · Plataforma de Gestión</h1>
-    <small>Ventas, inventario, pagos y reportes para pymes</small>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-resumen" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+<symbol id="i-catalogo" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="i-pedidos" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+<symbol id="i-pagos" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></symbol>
+<symbol id="i-inventario" viewBox="0 0 24 24"><path d="m16.5 9.4-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12l8.73-5.04M12 22.08V12"/></symbol>
+<symbol id="i-reportes" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></symbol>
+<symbol id="i-config" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></symbol>
+<symbol id="i-salir" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="i-logo" viewBox="0 0 84 84"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs><rect width="84" height="84" rx="20" fill="url(#lg)"/><path d="M24 25h36v11H48v25H36V36H24z" fill="#fff"/><circle cx="60" cy="58" r="6" fill="#93c5fd"/></symbol>
+</defs></svg>
+<div class="login">
+  <div class="lcard">
+    <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
+    <div class="wm grande">Tech<b>Solutions</b></div>
+    <p class="sub">Plataforma de gestión empresarial para pymes</p>
+    <label>Usuario<input id="selUsuario" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label>Contraseña<input id="clave" type="password" autocomplete="current-password"></label>
+    <div class="err" id="errLogin"></div>
+    <button class="btn" id="btnIngresar" style="width:100%;padding:13px">Ingresar</button>
+    <details class="prueba"><summary>Usuarios de prueba</summary><div class="chips" id="chipsDemo"></div></details>
   </div>
-  <div class="sesion">
-    <label style="color:#fff">Usuario
-      <select id="selUsuario" aria-label="Usuario de demostración"></select>
-    </label>
-    <label style="color:#fff">Clave
-      <input id="clave" type="password" style="width:120px" aria-label="Clave">
-    </label>
-    <button class="btn sec chico" id="btnIngresar">Ingresar</button>
-    <span class="badge" id="rolActual">Sin sesión</span>
-    <span class="campana" id="campana" title="Notificaciones de stock bajo">🔔<b id="numNotif">0</b></span>
-  </div>
+</div>
+<div class="app">
+<aside id="side">
+  <div class="marca"><svg class="logo sm" aria-hidden="true"><use href="#i-logo"/></svg><div><span class="wm">Tech<b>Solutions</b></span><small>Gestión para pymes</small></div></div>
+  <nav id="tabs">
+    <button data-tab="resumen" class="activo"><svg class="i "><use href="#i-resumen"/></svg>Resumen</button>
+    <button data-tab="catalogo"><svg class="i "><use href="#i-catalogo"/></svg>Catálogo</button>
+    <button data-tab="pedidos"><svg class="i "><use href="#i-pedidos"/></svg>Pedidos</button>
+    <button data-tab="pagos"><svg class="i "><use href="#i-pagos"/></svg>Pagos</button>
+    <button data-tab="inventario"><svg class="i "><use href="#i-inventario"/></svg>Inventario</button>
+    <button data-tab="reportes"><svg class="i "><use href="#i-reportes"/></svg>Reportes</button>
+    <button data-tab="config"><svg class="i "><use href="#i-config"/></svg>Configuración</button>
+  </nav>
+  <div class="pie">Patrones de Diseño</div>
+</aside>
+<div class="cuerpo">
+<header class="top">
+  <button class="ico" id="menu" aria-label="Menú"><svg class="i "><use href="#i-menu"/></svg></button>
+  <h1 id="titulo">Resumen</h1>
+  <button class="campana" id="campana" title="Notificaciones de stock bajo"><svg class="i "><use href="#i-bell"/></svg><b id="numNotif">0</b></button>
+  <button class="ico" id="tema" title="Cambiar tema" aria-label="Cambiar tema"><svg class="i "><use href="#i-moon"/></svg></button>
+  <span class="av" id="avatar">?</span>
+  <span class="badge" id="rolActual">Sin sesión</span>
+  <button class="ico" id="btnSalir" title="Cerrar sesión" aria-label="Cerrar sesión"><svg class="i "><use href="#i-salir"/></svg></button>
 </header>
+<div id="toasts"></div>
+<!-- ======================= MODALES DE PEDIDOS ======================= -->
+<dialog class="modal" id="mdlPedido" aria-labelledby="mdlPedidoT">
+  <div class="mcab"><div><h3 id="mdlPedidoT">Nuevo pedido</h3><p>Se crea con el precio de la estrategia vigente (patrón Command).</p></div><button class="mcerrar" data-cerrar aria-label="Cerrar">✕</button></div>
+  <div class="mcuerpo">
+    <label>Cliente<input id="pCliente" placeholder="Nombre o razón social"></label>
+    <div class="lineas" id="pLineas" style="margin-top:12px"></div>
+    <button class="btn sec chico" id="btnAgregarLinea">+ Agregar producto</button>
+    <div class="mtotal"><span>Total estimado</span><b id="pTotal">S/ 0.00</b></div>
+    <div class="merr" id="msgPedido"></div>
+  </div>
+  <div class="mpie"><button class="btn sec" data-cerrar>Cancelar</button><button class="btn" id="btnCrearPedido">Crear pedido</button></div>
+</dialog>
 
-<nav id="tabs">
-  <button data-tab="catalogo" class="activo">Catálogo</button>
-  <button data-tab="pedidos">Pedidos</button>
-  <button data-tab="pagos">Pagos</button>
-  <button data-tab="inventario">Inventario</button>
-  <button data-tab="reportes">Reportes</button>
-  <button data-tab="config">Configuración</button>
-</nav>
+<dialog class="modal" id="mdlAccion" aria-labelledby="accionTitulo">
+  <div class="mcab"><div><h3 id="accionTitulo">Acción</h3><p id="accionAyuda"></p></div><button class="mcerrar" data-cerrar aria-label="Cerrar">✕</button></div>
+  <div class="mcuerpo">
+    <label id="lblAccionTipo">Acción
+      <select id="accionTipo"><option value="PROCESAR">Procesar</option><option value="DESCUENTO">Aplicar descuento</option><option value="CANCELAR">Cancelar</option></select>
+    </label>
+    <label id="lblAccionPct" style="margin-top:10px">Porcentaje (0 a 50)<input id="accionPct" type="number" min="0" max="50" step="1" value="10"></label>
+    <div class="mtotal" id="accionPrevia"><span>Nuevo total</span><b id="accionTotal">—</b></div>
+    <div class="merr" id="accionErr"></div>
+  </div>
+  <div class="mpie"><button class="btn sec" id="btnAccionNo" data-cerrar>Cancelar</button><button class="btn" id="btnAccionOk">Confirmar</button></div>
+</dialog>
+
+<dialog class="modal ancho" id="mdlVersiones" aria-labelledby="mdlVerT">
+  <div class="mcab"><div><h3 id="mdlVerT">Versiones del pedido <span id="verPedido"></span></h3><p>Cada versión es un memento. Restaurar vuelve el pedido a ese estado (no aplica a pedidos pagados).</p></div><button class="mcerrar" data-cerrar aria-label="Cerrar">✕</button></div>
+  <div class="mcuerpo"><div class="tabla"><table>
+    <thead><tr><th>#</th><th>Descripción</th><th>Estado</th><th class="num">Total S/</th><th></th></tr></thead>
+    <tbody id="tbVersiones"></tbody>
+  </table></div></div>
+  <div class="mpie"><button class="btn sec" data-cerrar>Cerrar</button></div>
+</dialog>
+
+<dialog class="modal" id="mdlCobro" aria-labelledby="mdlCobroT">
+  <div class="mcab"><div><h3 id="mdlCobroT">Cobrar pedido</h3><p>Todas las pasarelas se usan con la misma interfaz (patrón Adapter).</p></div><button class="mcerrar" data-cerrar aria-label="Cerrar">✕</button></div>
+  <div class="mcuerpo">
+    <div class="mtotal" style="margin-top:0"><span id="cobroDetalle">Pedido</span><b id="cobroTotal">S/ 0.00</b></div>
+    <label style="margin-top:12px">Pasarela<select id="cobroPasarela"></select></label>
+    <label style="margin-top:10px">Cuenta<input id="cobroCuenta" placeholder="Celular de 9 dígitos (ej. 987654321)"></label>
+    <div class="merr" id="cobroErr"></div>
+  </div>
+  <div class="mpie"><button class="btn sec" data-cerrar>Cancelar</button><button class="btn" id="btnCobrar">Cobrar</button></div>
+</dialog>
+
+<dialog class="modal" id="mdlConfirmar" aria-labelledby="confTitulo">
+  <div class="mcab"><div><h3 id="confTitulo">¿Confirmar?</h3><p id="confTexto"></p></div><button class="mcerrar" data-cerrar aria-label="Cerrar">✕</button></div>
+  <div class="mpie"><button class="btn sec" data-cerrar>Volver</button><button class="btn peligro" id="confSi">Sí, continuar</button></div>
+</dialog>
+
 
 <main>
+  <!-- RESUMEN (dashboard) -->
+  <section id="resumen" class="activo">
+    <div class="kpis" id="kpiResumen"></div>
+    <div class="fila" style="margin-bottom:16px">
+      <button class="btn" onclick="ir('pedidos'); abrirNuevoPedido()">+ Nuevo pedido</button>
+      <button class="btn sec" onclick="ir('pagos')">Cobrar un pedido</button>
+      <button class="btn sec" onclick="ir('inventario')">Revisar stock</button>
+    </div>
+    <div class="dash">
+      <div class="card"><h2>Pedidos por estado</h2><p class="ayuda">Distribución actual</p>
+        <div class="donutbox"><div class="donut" id="donut"></div><ul class="limpia" id="leyenda" style="flex:1"></ul></div></div>
+      <div class="card"><h2>Stock vs. mínimo</h2><p class="ayuda">Productos más cercanos a su mínimo</p><div id="barrasStock"></div></div>
+      <div class="card"><h2>Alertas</h2><p class="ayuda">Stock bajo para tu rol</p><ul class="limpia" id="resAlertas"></ul></div>
+      <div class="card span2"><h2>Pedidos recientes</h2>
+        <div class="tabla"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th class="num">Total S/</th></tr></thead><tbody id="tbReciente"></tbody></table></div></div>
+      <div class="card"><h2>Actividad</h2><p class="ayuda">Últimos comandos</p><ul class="limpia" id="resActividad"></ul></div>
+    </div>
+  </section>
+
   <!-- CATÁLOGO (Iterator) -->
-  <section id="catalogo" class="activo">
+  <section id="catalogo">
     <div class="card">
       <h2>Catálogo de productos</h2>
       <p class="ayuda">Búsqueda con filtros y paginación. Precio según la estrategia vigente: <b id="estrategiaCat">—</b></p>
@@ -128,18 +266,11 @@
   <!-- PEDIDOS (Command + Memento + State) -->
   <section id="pedidos">
     <div class="card">
-      <h2>Nuevo pedido</h2>
-      <p class="ayuda">Cada acción sobre un pedido se ejecuta como un comando y queda en el historial.</p>
-      <div class="fila"><label style="flex:1">Cliente<input id="pCliente" placeholder="Nombre o razón social"></label></div>
-      <div class="lineas" id="pLineas" style="margin-top:10px"></div>
-      <div class="fila">
-        <button class="btn sec chico" id="btnAgregarLinea">+ Agregar producto</button>
-        <button class="btn" id="btnCrearPedido">Crear pedido</button>
+      <div class="fila" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h2 style="margin:0">Pedidos</h2>
+        <button class="btn" id="btnNuevoPedido">+ Nuevo pedido</button>
       </div>
-      <div class="msg" id="msgPedido"></div>
-    </div>
-    <div class="card">
-      <h2>Pedidos</h2>
+      <p class="ayuda">Cada acción sobre un pedido se ejecuta como un comando y queda en el historial.</p>
       <div class="fila" style="margin-bottom:10px">
         <button class="btn sec chico" id="btnDeshacer">↶ Deshacer última acción</button>
         <button class="btn sec chico" id="btnEjecutarCola">▶ Ejecutar cola (<span id="enCola">0</span>)</button>
@@ -149,26 +280,6 @@
         <tbody id="tbPedidos"></tbody>
       </table></div>
       <div class="msg" id="msgAcciones"></div>
-    </div>
-    <div class="card" id="cardAccion" style="display:none">
-      <h2 id="accionTitulo">Acción</h2>
-      <p class="ayuda" id="accionAyuda"></p>
-      <div class="fila">
-        <label id="lblAccionTipo">Acción
-          <select id="accionTipo"><option value="PROCESAR">Procesar</option><option value="DESCUENTO">Aplicar descuento</option><option value="CANCELAR">Cancelar</option></select>
-        </label>
-        <label id="lblAccionPct">Porcentaje (0 a 50)<input id="accionPct" type="number" min="0" max="50" step="1" value="10"></label>
-        <button class="btn" id="btnAccionOk">Confirmar</button>
-        <button class="btn sec" id="btnAccionNo">Cerrar</button>
-      </div>
-    </div>
-    <div class="card" id="cardVersiones" style="display:none">
-      <h2>Versiones del pedido <span id="verPedido"></span></h2>
-      <p class="ayuda">Cada versión es un memento. Restaurar vuelve el pedido a ese estado (no aplica a pedidos pagados).</p>
-      <div class="tabla"><table>
-        <thead><tr><th>#</th><th>Descripción</th><th>Estado</th><th class="num">Total S/</th><th></th></tr></thead>
-        <tbody id="tbVersiones"></tbody>
-      </table></div>
     </div>
     <div class="card">
       <h2>Historial de comandos</h2>
@@ -243,7 +354,7 @@
     </div>
   </section>
 </main>
-
+</div></div>
 <script>
 const CLAVES = { gerente: 'gerente123', contador: 'contador123', compras: 'compras123', vendedor: 'vendedor123', admin: 'admin123' };
 const estado = { usuario: null, clave: null, rol: null, pagina: 1, totalPaginas: 1, productos: [] };
@@ -264,26 +375,30 @@ function limpiar(id) { $(id).className = 'msg'; }
 
 // ---------- Sesión
 async function cargarUsuarios() {
-  const usuarios = await api('GET', '/api/auth/usuarios-demo');
-  $('selUsuario').innerHTML = usuarios.map(u => `<option value="${u.usuario}">${u.nombre} (${u.rol})</option>`).join('');
-  $('selUsuario').value = 'vendedor';
-  $('clave').value = CLAVES.vendedor;
-  await ingresar();
+  const us = await api('GET', '/api/auth/usuarios-demo');
+  $('chipsDemo').innerHTML = us.map(u => `<button type="button" class="chip" data-u="${esc(u.usuario)}">${esc(u.usuario)} · ${esc(u.rol)}</button>`).join('');
+  document.querySelectorAll('#chipsDemo .chip').forEach(c => c.addEventListener('click', () => {
+    $('selUsuario').value = c.dataset.u; $('clave').value = CLAVES[c.dataset.u] || ''; $('clave').focus();
+  }));
 }
-$('selUsuario').addEventListener('change', () => { $('clave').value = CLAVES[$('selUsuario').value] || ''; ingresar(); });
 $('btnIngresar').addEventListener('click', ingresar);
+$('clave').addEventListener('keydown', e => { if (e.key === 'Enter') ingresar(); });
 async function ingresar() {
   try {
     estado.usuario = $('selUsuario').value; estado.clave = $('clave').value;
     const u = await api('POST', '/api/auth/login', { usuario: estado.usuario, clave: estado.clave });
-    estado.rol = u.rol;
-    $('rolActual').textContent = `${u.nombre} · ${u.etiqueta}`;
-    refrescarTodo();
+    estado.rol = u.rol; document.body.dataset.rol = u.rol; document.body.classList.add('con-sesion');
+    $('rolActual').textContent = `${u.nombre} · ${u.etiqueta}`; $('avatar').textContent = u.nombre.charAt(0).toUpperCase();
+    $('errLogin').textContent = ''; ir('resumen');
   } catch (e) {
     estado.usuario = null; estado.clave = null; estado.rol = null;
-    $('rolActual').textContent = 'Clave incorrecta';
+    $('errLogin').textContent = 'Usuario o clave incorrectos.';
   }
 }
+$('btnSalir').addEventListener('click', () => {
+  estado.usuario = null; estado.clave = null; estado.rol = null; $('clave').value = '';
+  document.body.classList.remove('con-sesion'); delete document.body.dataset.rol;
+});
 
 // ---------- Pestañas
 document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
@@ -294,7 +409,7 @@ document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click
 $('campana').addEventListener('click', () => document.querySelector('[data-tab=inventario]').click());
 
 function refrescarTodo() {
-  cargarCatalogo(); cargarPedidos(); cargarInventario(); cargarNotificaciones(); cargarPasarelas(); cargarPrecios();
+  cargarCatalogo(); cargarPedidos(); cargarInventario(); cargarNotificaciones(); cargarPasarelas(); cargarPrecios(); cargarResumen();
 }
 
 // ---------- Catálogo (Iterator)
@@ -331,33 +446,66 @@ $('pagSig').addEventListener('click', () => { estado.pagina++; cargarCatalogo();
 function opcionesProductos() {
   return estado.productos.map(p => `<option value="${p.codigo}">${p.codigo} · ${p.nombre} (stock ${p.stock})</option>`).join('');
 }
+// ---------- Modales (elemento <dialog>: foco atrapado, Esc cierra, fondo bloqueado)
+function abrirModal(id) { const d = $(id); if (!d.open) d.showModal(); }
+function cerrarModal(id) { const d = $(id); if (d.open) d.close(); }
+document.querySelectorAll('dialog.modal').forEach(d => {
+  d.querySelectorAll('[data-cerrar]').forEach(b => b.addEventListener('click', () => d.close()));
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });   // clic fuera del cuadro
+});
+function confirmar(titulo, texto) {
+  return new Promise(res => {
+    $('confTitulo').textContent = titulo; $('confTexto').textContent = texto;
+    const d = $('mdlConfirmar'); let ok = false;
+    $('confSi').onclick = () => { ok = true; d.close(); };
+    d.addEventListener('close', () => res(ok), { once: true });
+    abrirModal('mdlConfirmar');
+  });
+}
+
 function agregarLinea() {
   const div = document.createElement('div');
   div.className = 'linea';
   div.innerHTML = `<select class="lProd" style="flex:3">${opcionesProductos()}</select>
     <input class="lCant" type="number" min="1" value="1" style="width:90px" aria-label="Cantidad">
     <button class="btn sec chico" aria-label="Quitar">✕</button>`;
-  div.querySelector('button').addEventListener('click', () => div.remove());
+  div.querySelector('button').addEventListener('click', () => { div.remove(); totalEstimado(); });
+  div.querySelectorAll('select,input').forEach(x => x.addEventListener('input', totalEstimado));
   $('pLineas').appendChild(div);
+  totalEstimado();
 }
+function totalEstimado() {
+  let t = 0;
+  document.querySelectorAll('#pLineas .linea').forEach(l => {
+    const p = estado.productos.find(x => x.codigo === l.querySelector('.lProd').value);
+    t += (p ? Number(p.precioActual) : 0) * (Number(l.querySelector('.lCant').value) || 0);
+  });
+  $('pTotal').textContent = 'S/ ' + soles(t);
+}
+function abrirNuevoPedido() {
+  $('pCliente').value = ''; $('pLineas').innerHTML = ''; $('msgPedido').textContent = '';
+  agregarLinea(); abrirModal('mdlPedido'); setTimeout(() => $('pCliente').focus(), 50);
+}
+$('btnNuevoPedido').addEventListener('click', abrirNuevoPedido);
 $('btnAgregarLinea').addEventListener('click', agregarLinea);
 $('btnCrearPedido').addEventListener('click', async () => {
   const items = [...document.querySelectorAll('#pLineas .linea')].map(l => ({ codigo: l.querySelector('.lProd').value, cantidad: Number(l.querySelector('.lCant').value) }));
   try {
     const p = await api('POST', '/api/pedidos', { cliente: $('pCliente').value, items });
-    mensaje('msgPedido', `Pedido ${p.id} creado por S/ ${soles(p.total)} (${p.estrategiaPrecio}).`);
-    $('pCliente').value = ''; $('pLineas').innerHTML = ''; agregarLinea();
+    cerrarModal('mdlPedido');
+    toast(`Pedido ${p.id} creado por S/ ${soles(p.total)} (${p.estrategiaPrecio}).`);
     refrescarTodo();
-  } catch (e) { mensaje('msgPedido', e.message, false); }
+  } catch (e) { $('msgPedido').textContent = e.message; }
 });
 
 async function cargarPedidos() {
   const pedidos = await api('GET', '/api/pedidos');
+  estado.pedidos = pedidos;
   $('tbPedidos').innerHTML = pedidos.map(p => {
     const e = p.estado;
     return `<tr>
       <td><b>${p.id}</b><br><span class="tag">${p.lineas.map(l => l.cantidad + '× ' + l.codigoProducto).join(', ')}</span></td>
-      <td>${p.cliente}</td>
+      <td>${esc(p.cliente)}</td>
       <td><span class="estado ${e}">${e}</span>${p.pasarelaPago ? `<br><span class="tag">${p.pasarelaPago} · ${p.codigoOperacion}</span>` : ''}</td>
       <td class="num">${Number(p.descuentoPorcentaje)} %</td>
       <td class="num">${soles(p.total)}</td>
@@ -366,6 +514,7 @@ async function cargarPedidos() {
         <button class="btn sec chico" onclick="descuento('${p.id}')" ${e !== 'PENDIENTE' ? 'disabled' : ''}>Descuento</button>
         <button class="btn peligro chico" onclick="accion('${p.id}','cancelar')" ${e === 'PAGADO' || e === 'CANCELADO' ? 'disabled' : ''}>Cancelar</button>
         <button class="btn sec chico" onclick="encolar('${p.id}')" ${e !== 'PENDIENTE' ? 'disabled' : ''}>Encolar</button>
+        ${e === 'PROCESADO' ? `<button class="btn chico" onclick="cobrar('${p.id}')">Cobrar</button>` : ''}
         <button class="btn sec chico" onclick="versiones('${p.id}')">Versiones</button>
       </td></tr>`;
   }).join('');
@@ -374,10 +523,10 @@ async function cargarPedidos() {
   const h = await api('GET', '/api/comandos/historial');
   $('enCola').textContent = h.enCola;
   $('listaHistorial').innerHTML = h.registros.slice(0, 15).map(r =>
-    `<li><b>${r.tipo}</b> · ${r.descripcion} <span class="tag">— ${r.usuario}, ${r.fecha.substring(11, 19)}${r.resultado !== 'OK' ? ' · ' + r.resultado : ''}</span></li>`).join('') || '<li>Sin acciones todavía.</li>';
+    `<li><b>${r.tipo}</b> · ${esc(r.descripcion)} <span class="tag">— ${r.usuario}, ${r.fecha.substring(11, 19)}${r.resultado !== 'OK' ? ' · ' + r.resultado : ''}</span></li>`).join('') || '<li>Sin acciones todavía.</li>';
 }
 async function accion(id, tipo) {
-  if (tipo === 'cancelar' && !confirm(`¿Cancelar el pedido ${id}? Si ya estaba procesado, se repondrá el stock. Podrás deshacerlo.`)) return;
+  if (tipo === 'cancelar' && !(await confirmar(`¿Cancelar el pedido ${id}?`, 'Si ya estaba procesado, se repondrá el stock. Podrás deshacerlo con «Deshacer última acción».'))) return;
   try { await api('POST', `/api/pedidos/${id}/${tipo}`); mensaje('msgAcciones', `Acción "${tipo}" aplicada a ${id}.`); refrescarTodo(); }
   catch (e) { mensaje('msgAcciones', e.message, false); }
 }
@@ -385,19 +534,24 @@ async function accion(id, tipo) {
 let accionActual = null;
 function abrirAccion(id, modo) {
   accionActual = { id, modo };
-  $('cardAccion').style.display = 'block';
+  $('accionErr').textContent = '';
   $('accionTitulo').textContent = modo === 'descuento' ? `Aplicar descuento al pedido ${id}` : `Encolar acción para el pedido ${id}`;
   $('accionAyuda').textContent = modo === 'descuento' ? 'El descuento se aplica de inmediato y se puede deshacer.' : 'La acción queda en espera hasta pulsar «Ejecutar cola».';
   $('lblAccionTipo').style.display = modo === 'descuento' ? 'none' : 'flex';
   $('accionTipo').value = 'PROCESAR';
+  $('btnAccionOk').textContent = modo === 'descuento' ? 'Aplicar descuento' : 'Encolar';
   actualizarPct();
-  $('cardAccion').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  abrirModal('mdlAccion');
 }
 function actualizarPct() {
-  $('lblAccionPct').style.display = (accionActual && (accionActual.modo === 'descuento' || $('accionTipo').value === 'DESCUENTO')) ? 'flex' : 'none';
+  const conPct = accionActual && (accionActual.modo === 'descuento' || $('accionTipo').value === 'DESCUENTO');
+  $('lblAccionPct').style.display = conPct ? 'flex' : 'none';
+  const p = (estado.pedidos || []).find(x => x.id === (accionActual && accionActual.id));
+  $('accionPrevia').style.display = conPct && p ? 'flex' : 'none';
+  if (conPct && p) $('accionTotal').textContent = 'S/ ' + soles(Number(p.subtotal) * (1 - (Number($('accionPct').value) || 0) / 100));
 }
 $('accionTipo').addEventListener('change', actualizarPct);
-$('btnAccionNo').addEventListener('click', () => { $('cardAccion').style.display = 'none'; });
+$('accionPct').addEventListener('input', actualizarPct);
 $('btnAccionOk').addEventListener('click', async () => {
   const { id, modo } = accionActual; const pct = Number($('accionPct').value);
   try {
@@ -409,9 +563,9 @@ $('btnAccionOk').addEventListener('click', async () => {
       const r = await api('POST', '/api/comandos/encolar', { pedidoId: id, accion: tipo, porcentaje: tipo === 'DESCUENTO' ? pct : null });
       mensaje('msgAcciones', `Comando encolado. En cola: ${r.enCola}.`);
     }
-    $('cardAccion').style.display = 'none';
+    cerrarModal('mdlAccion');
     refrescarTodo();
-  } catch (e) { mensaje('msgAcciones', e.message, false); }
+  } catch (e) { $('accionErr').textContent = e.message; }
 });
 function descuento(id) { abrirAccion(id, 'descuento'); }
 function encolar(id) { abrirAccion(id, 'encolar'); }
@@ -425,16 +579,33 @@ $('btnDeshacer').addEventListener('click', async () => {
 });
 async function versiones(id) {
   const v = await api('GET', `/api/pedidos/${id}/versiones`);
-  $('cardVersiones').style.display = 'block';
   $('verPedido').textContent = id;
-  $('tbVersiones').innerHTML = v.map(x => `<tr><td>${x.version}</td><td>${x.descripcion}</td>
+  $('tbVersiones').innerHTML = v.map(x => `<tr><td>${x.version}</td><td>${esc(x.descripcion)}</td>
     <td><span class="estado ${x.estado}">${x.estado}</span></td><td class="num">${soles(x.total)}</td>
     <td><button class="btn sec chico" onclick="restaurar('${id}', ${x.version})">Restaurar</button></td></tr>`).join('');
-  $('cardVersiones').scrollIntoView({ behavior: 'smooth' });
+  abrirModal('mdlVersiones');
 }
+// ---------- Cobro desde la fila del pedido (modal)
+async function cobrar(id) {
+  const p = (estado.pedidos || []).find(x => x.id === id); if (!p) return;
+  const ps = (await api('GET', '/api/pasarelas')).filter(x => x.habilitada);
+  $('cobroPasarela').innerHTML = ps.map(x => `<option value="${x.codigo}">${x.nombre}</option>`).join('');
+  $('cobroDetalle').textContent = `${p.id} · ${p.cliente}`; $('cobroTotal').textContent = 'S/ ' + soles(p.total);
+  $('cobroCuenta').value = ''; $('cobroErr').textContent = ''; ajustarCuenta();
+  $('btnCobrar').onclick = async () => {
+    try {
+      const r = await api('POST', '/api/pagos', { pedidoId: id, pasarela: $('cobroPasarela').value, cuenta: $('cobroCuenta').value });
+      if (!r.exitoso) { $('cobroErr').textContent = r.mensaje; return; }
+      cerrarModal('mdlCobro'); toast(`${r.mensaje}. Operación ${r.codigoOperacion} · ${r.moneda} ${soles(r.montoCobrado)}`); refrescarTodo();
+    } catch (e) { $('cobroErr').textContent = e.message; }
+  };
+  abrirModal('mdlCobro');
+}
+function ajustarCuenta() { $('cobroCuenta').placeholder = $('cobroPasarela').value === 'PAYPAL' ? 'correo@ejemplo.com' : 'Celular de 9 dígitos (ej. 987654321)'; }
+$('cobroPasarela').addEventListener('change', () => { ajustarCuenta(); $('cobroErr').textContent = ''; });
 async function restaurar(id, version) {
-  try { await api('POST', `/api/pedidos/${id}/restaurar`, { version }); mensaje('msgAcciones', `Pedido ${id} restaurado a la versión ${version}.`); refrescarTodo(); versiones(id); }
-  catch (e) { mensaje('msgAcciones', e.message, false); }
+  try { await api('POST', `/api/pedidos/${id}/restaurar`, { version }); toast(`Pedido ${id} restaurado a la versión ${version}.`); refrescarTodo(); versiones(id); }
+  catch (e) { toast(e.message, false); }
 }
 
 // ---------- Pagos (Adapter)
@@ -475,7 +646,7 @@ async function cargarNotificaciones() {
   try {
     const n = await api('GET', '/api/notificaciones');
     $('numNotif').textContent = n.length;
-    $('listaNotif').innerHTML = n.map(x => `<li>⚠️ ${x.mensaje} <span class="tag">${x.fecha.replace('T', ' ').substring(0, 16)}</span></li>`).join('')
+    $('listaNotif').innerHTML = n.map(x => `<li>${ic('alert')} ${esc(x.mensaje)} <span class="tag">${x.fecha.replace('T', ' ').substring(0, 16)}</span></li>`).join('')
       || `<li>No hay notificaciones para el rol ${estado.rol}. Solo Gerente y Compras reciben alertas de stock.</li>`;
   } catch (e) { $('numNotif').textContent = '0'; }
 }
@@ -532,6 +703,55 @@ $('btnEstrategia').addEventListener('click', async () => {
     refrescarTodo();
   } catch (e) { mensaje('msgEstrategia', e.message, false); }
 });
+
+// ---------- Dashboard
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function ir(tab) { document.querySelector(`#tabs [data-tab=${tab}]`).click(); }
+function toast(t, ok = true) { const d = document.createElement('div'); d.className = 'toast ' + (ok ? 'ok' : 'err'); d.textContent = t; $('toasts').appendChild(d); setTimeout(() => d.remove(), 4500); }
+function mensaje(id, texto, ok = true) { const m = $(id); m.textContent = texto; m.className = 'msg ' + (ok ? 'ok' : 'err'); toast(texto, ok); }
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
+  $('titulo').textContent = b.textContent.trim(); $('side').classList.remove('abierto'); window.scrollTo(0, 0);
+}));
+$('menu').addEventListener('click', () => $('side').classList.toggle('abierto'));
+$('tema').addEventListener('click', () => {
+  const o = document.documentElement.dataset.tema !== 'oscuro';
+  document.documentElement.dataset.tema = o ? 'oscuro' : '';
+  try { localStorage.setItem('tema', o ? 'oscuro' : ''); } catch (e) { }
+});
+try { document.documentElement.dataset.tema = localStorage.getItem('tema') || ''; } catch (e) { }
+
+const ic = (n) => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const COL = { PENDIENTE: '#f59e0b', PROCESADO: '#2563eb', PAGADO: '#12a073', CANCELADO: '#e5484d' };
+async function cargarResumen() {
+  if (!estado.usuario) return;
+  try {
+    const [ped, inv] = await Promise.all([api('GET', '/api/pedidos'), api('GET', '/api/inventario')]);
+    const por = { PENDIENTE: 0, PROCESADO: 0, PAGADO: 0, CANCELADO: 0 };
+    ped.forEach(p => por[p.estado]++);
+    const pagados = ped.filter(p => p.estado === 'PAGADO');
+    const ventas = pagados.reduce((s, p) => s + Number(p.total), 0);
+    const bajos = inv.filter(p => p.bajoMinimo);
+    const porCobrar = ped.filter(p => p.estado === 'PROCESADO').reduce((s, p) => s + Number(p.total), 0);
+    $('kpiResumen').innerHTML = [
+      ['Ventas cobradas', 'S/ ' + soles(ventas), pagados.length + ' pedidos pagados', '#12a073'],
+      ['Por cobrar', 'S/ ' + soles(porCobrar), por.PROCESADO + ' procesados', '#2563eb'],
+      ['Pedidos pendientes', por.PENDIENTE, 'esperan procesarse', '#f59e0b'],
+      ['Stock bajo mínimo', bajos.length, 'de ' + inv.length + ' productos', bajos.length ? '#e5484d' : '#12a073']
+    ].map(k => `<div class="kpi" style="--c:${k[3]}"><span>${k[0]}</span><b>${k[1]}</b><small>${k[2]}</small></div>`).join('');
+    let ac = 0; const total = ped.length || 1;
+    const tramos = Object.entries(por).map(([k, v]) => { const a = ac; ac += v / total * 100; return `${COL[k]} ${a}% ${ac}%`; });
+    $('donut').style.background = ped.length ? `conic-gradient(${tramos.join(',')})` : 'var(--line)';
+    $('donut').dataset.n = ped.length;
+    $('leyenda').innerHTML = Object.entries(por).map(([k, v]) => `<li><span class="pt" style="background:${COL[k]}"></span>${k.charAt(0) + k.slice(1).toLowerCase()} <b style="float:right">${v}</b></li>`).join('');
+    $('barrasStock').innerHTML = [...inv].sort((a, b) => a.stock / (a.stockMinimo || 1) - b.stock / (b.stockMinimo || 1)).slice(0, 6).map(p =>
+      `<div class="barra ${p.bajoMinimo ? 'alerta' : ''}"><div><span>${esc(p.nombre)}</span><span>${p.stock} / mín. ${p.stockMinimo}</span></div><i><u style="width:${Math.min(100, p.stock / ((p.stockMinimo || 1) * 2) * 100)}%"></u></i></div>`).join('');
+    $('tbReciente').innerHTML = ped.slice(-5).reverse().map(p => `<tr><td><b>${esc(p.id)}</b></td><td>${esc(p.cliente)}</td><td><span class="estado ${p.estado}">${p.estado}</span></td><td class="num">${soles(p.total)}</td></tr>`).join('') || '<tr><td colspan="4">Aún no hay pedidos.</td></tr>';
+    const n = await api('GET', '/api/notificaciones');
+    $('resAlertas').innerHTML = n.slice(0, 4).map(x => `<li>${ic('alert')} ${esc(x.mensaje)}</li>`).join('') || '<li class="tag">Sin alertas para tu rol.</li>';
+    const h = await api('GET', '/api/comandos/historial');
+    $('resActividad').innerHTML = h.registros.slice(0, 5).map(r => `<li><b>${esc(r.tipo)}</b> <span class="tag">${esc(r.usuario)} · ${r.fecha.substring(11, 16)}</span></li>`).join('') || '<li class="tag">Sin actividad todavía.</li>';
+  } catch (e) { /* sin sesión válida */ }
+}
 
 cargarCategorias();
 cargarUsuarios();
