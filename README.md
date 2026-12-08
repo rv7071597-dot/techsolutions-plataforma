@@ -12,7 +12,20 @@ Proyecto de la evaluación final del curso **Patrones de Diseño de Software** (
 | El pedido debe comportarse distinto según su estado | **State** | apoyo a RF7/RF8 |
 | Políticas de precios flexibles | **Strategy** | RF9, RF10 |
 | Catálogos grandes y lentos de recorrer | **Iterator** | RF11, RF12 |
-| Responsabilidades bien repartidas | **GRASP** (Controlador, Experto, Creador, Bajo acoplamiento, Alta cohesión, Polimorfismo, Fabricación pura, Indirección, Variaciones protegidas) | todo el sistema |
+| Eventos de pedidos dispersos en la interfaz | **GRASP Controlador** (`ControladorPedidos`) | RF7, RF8 |
+
+### Patrón GRASP aplicado: Controlador
+
+Además de los patrones GoF, el proyecto aplica **un patrón GRASP: Controlador**, en la clase [`aplicacion/ControladorPedidos.java`](src/main/java/com/techsolutions/plataforma/aplicacion/ControladorPedidos.java).
+
+| Pregunta | Respuesta |
+|---|---|
+| ¿Dónde, en la página? | Sección **Pedidos** del dashboard y sus modales: Nuevo pedido, Aplicar descuento, Confirmar cancelación y Versiones, además de los botones Procesar, Deshacer, Encolar y Ejecutar cola. |
+| ¿Cómo funciona? | La página llama a la API; `PedidoController` solo traduce HTTP y delega en `ControladorPedidos`, que crea el comando y lo entrega a `GestorComandos` para ejecutarlo y registrarlo en el historial. |
+| ¿Para qué sirve? | Todas las acciones sobre pedidos siguen un mismo camino: quedan registradas, se pueden deshacer y la interfaz no contiene reglas de negocio. |
+| ¿Por qué se eligió? | La gestión de pedidos recibe muchos eventos desde varios canales y el caso exige historial y reversión (RF7, RF8). |
+
+Diagrama de secuencia: [`docs/uml/png/10-Secuencia-Controlador.png`](docs/uml/png/10-Secuencia-Controlador.png). El detalle está en la sección 7 del informe; los demás principios GRASP presentes en el diseño se describen como referencia en su Anexo B.
 
 ### Enlaces
 

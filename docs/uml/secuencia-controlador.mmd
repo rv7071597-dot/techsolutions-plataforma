@@ -1,0 +1,21 @@
+sequenceDiagram
+  autonumber
+  actor V as Vendedor
+  participant UI as Dashboard<br/>(modal Nuevo pedido)
+  participant REST as PedidoController<br/>(capa web)
+  participant Ctrl as ControladorPedidos<br/>(GRASP Controlador)
+  participant Gest as GestorComandos
+  participant Cmd as CrearPedidoComando
+  participant Dom as Pedido · Inventario<br/>HistorialVersiones
+  V->>UI: Completa cliente y líneas, pulsa «Crear pedido»
+  UI->>REST: POST /api/pedidos {cliente, items}
+  REST->>Ctrl: crear(cliente, items, usuario)
+  Note over REST,Ctrl: La capa web solo traduce HTTP,<br/>no contiene reglas de negocio
+  Ctrl->>Cmd: new CrearPedidoComando(ctx, cliente, items)
+  Ctrl->>Gest: ejecutar(comando, usuario)
+  Gest->>Cmd: ejecutar()
+  Cmd->>Dom: crea el Pedido, agrega líneas y guarda la versión 1
+  Gest->>Gest: registra el comando en el historial (permite deshacer)
+  Ctrl-->>REST: Pedido creado
+  REST-->>UI: 201 Created + PedidoDto
+  UI-->>V: Toast «Pedido creado» y lista actualizada

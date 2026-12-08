@@ -17,9 +17,9 @@ import java.util.Map;
 import java.util.function.BiFunction;
 
 /**
- * GRASP CONTROLADOR (controlador de caso de uso "Gestionar pedidos").
+ * PATRÓN GRASP APLICADO: CONTROLADOR (controlador de caso de uso "Gestionar pedidos").
  * Recibe los eventos del sistema que llegan desde la interfaz (REST) y los coordina:
- * crea el comando adecuado (GRASP Creador) y lo entrega al invocador. La capa web no tiene lógica de negocio.
+ * crea el comando adecuado y lo entrega al invocador (GestorComandos). La capa web no tiene lógica de negocio.
  */
 public class ControladorPedidos {
     private final ContextoComandos ctx;
